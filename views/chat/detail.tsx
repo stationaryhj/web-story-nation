@@ -46,6 +46,7 @@ import { useChatStore } from '@/store/useChatStore';
 import BaseSidebar from '@/components/elements/sidebar/BaseSidebar'
 import { chatApi, createApi } from '@/services/api/storyNationApi'
 import Tutorial from '@/components/tutorial/Tutorial'
+import { isAdLanding } from '@/lib/utils/adLanding'
 import ResetChatModal from '@/components/modal/ResetChatModal'
 import { toast } from 'react-toastify'
 
@@ -95,6 +96,11 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
 
   // 튜토리얼 관련 상태를 최상위로 이동
   const [showTutorial, setShowTutorial] = useState(true)
+
+  // 쇼츠/광고 링크로 바로 들어온 방문자에게는 튜토리얼을 띄우지 않음
+  useEffect(() => {
+    if (isAdLanding()) setShowTutorial(false)
+  }, [])
   const chatBoxRef = useRef<HTMLDivElement>(null)
 
   // 튜토리얼 설정 - isMobile 상태에 따라 동적으로 id 설정
