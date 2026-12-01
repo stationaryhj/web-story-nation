@@ -1731,9 +1731,21 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
         }}
       />
 
+      {/* 쇼츠 유입 + 성인 전용 캐릭터 + 성인인증 전: 캐릭터 배경 이미지를 흐리게 깔아 화면 전체를 덮음 (인증 모달은 이 위에 뜸) */}
+      {needsAdultVerify && !userIsAdult && (showImage || chatBotData?.img_url) && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1000] overflow-hidden bg-black">
+          <img
+            src={showImage || getImageUri(chatBotData?.img_url)}
+            alt=""
+            className="h-full w-full scale-110 object-cover blur-[16px]"
+          />
+          <div className="absolute inset-0 bg-black/50" />
+        </div>
+      )}
+
       {/* 쇼츠 유입 + 성인 전용 캐릭터 + 성인인증 전: 인증 모달을 닫았을 때 다시 열 수 있는 버튼 */}
       {needsAdultVerify && !userIsAdult && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 bg-white/95 px-5 pt-4 pb-6 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] dark:bg-gray-900/95">
+        <div className="fixed inset-x-0 bottom-0 z-[1050] flex flex-col items-center gap-2 bg-white/95 px-5 pt-4 pb-6 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] dark:bg-gray-900/95">
           <p className="text-sm text-gray-700 dark:text-gray-300">성인 인증 후 대화할 수 있는 캐릭터예요.</p>
           <button
             type="button"
