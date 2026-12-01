@@ -11,9 +11,17 @@ interface AdultVerificationModalProps {
   isOpen: boolean
   onClose: () => void
   onVerify?: () => void // 본인인증 성공 시 호출될 콜백
+  title?: string // 기본: '성인 인증이 필요한 서비스'
+  description?: string // 기본: 성인모드 캐릭터 생성 안내
 }
 
-export default function AdultVerificationModal({ isOpen, onClose, onVerify }: AdultVerificationModalProps) {
+export default function AdultVerificationModal({
+  isOpen,
+  onClose,
+  onVerify,
+  title = '성인 인증이 필요한 서비스',
+  description = '성인인증을 마친 뒤 성인모드 캐릭터를 생성할 수 있어요!',
+}: AdultVerificationModalProps) {
   const [isVerifying, setIsVerifying] = useState(false)
   const { enableAdultMode } = useSettingsStore()
   const router = useRouter()
@@ -111,10 +119,8 @@ export default function AdultVerificationModal({ isOpen, onClose, onVerify }: Ad
             />
           </svg>
         </div>
-        <div className="text-[20px] font-bold mb-4">성인 인증이 필요한 서비스</div>
-        <p className="text-md text-gray-700 dark:text-gray-300">
-          성인인증을 마친 뒤 성인모드 캐릭터를 생성할 수 있어요!
-        </p>
+        <div className="text-[20px] font-bold mb-4">{title}</div>
+        <p className="text-md text-gray-700 dark:text-gray-300">{description}</p>
       </div>
     </BaseModal>
   )
