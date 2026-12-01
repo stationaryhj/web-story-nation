@@ -13,6 +13,7 @@ import InspectionPage from '@/components/inspection'
 import CharactorOpenModal from '@/components/modal/CharactorOpenModal'
 import ModalManager from '@/components/modal/ModalManager'
 import NoticeModal from '@/components/modal/NoticeModal'
+import { isAdLanding } from '@/lib/utils/adLanding'
 import { GlobalModalHost } from '@/shared/ui/modal'
 import { useAccountStore } from '@/store/useAccountStore'
 import { useMainConfigStore } from '@/store/useMainConfigStore'
@@ -121,7 +122,8 @@ export default function Providers({ children }: { children: ReactNode }) {
   }, [isLogin, pathname])
 
   useEffect(() => {
-    if (!chrbotKey && activeNotices?.length > 0) {
+    // 쇼츠/광고 링크로 대화 페이지에 바로 들어온 방문자에게는 공지 팝업을 띄우지 않음
+    if (!chrbotKey && activeNotices?.length > 0 && !isAdLanding()) {
       setNotice(activeNotices[0])
       setIsNoticeModalOpen(true)
     }

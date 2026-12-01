@@ -46,11 +46,12 @@ import { useChatStore } from '@/store/useChatStore';
 import BaseSidebar from '@/components/elements/sidebar/BaseSidebar'
 import { chatApi, createApi } from '@/services/api/storyNationApi'
 import Tutorial from '@/components/tutorial/Tutorial'
+import { isAdLanding } from '@/lib/utils/adLanding'
 import ResetChatModal from '@/components/modal/ResetChatModal'
 import { toast } from 'react-toastify'
 
 import BigImageModal from '@/components/modal/BigImageModal'
-import { getImageUri } from '@/lib/utils/storyNationUtil'
+import { getImageUri, getChatRoomEncryptData } from '@/lib/utils/storyNationUtil'
 
 import {
   defaultNames, customChatModes,
@@ -95,6 +96,81 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
 
   // 튜토리얼 관련 상태를 최상위로 이동
   const [showTutorial, setShowTutorial] = useState(true)
+
+  // 비로그인 방문자는 자동으로 비회원(게스트) 로그인시켜 바로 대화할 수 있게 함
+  // (채팅 서버 연결에 user_key가 필요하기 때문. 로그인 상태 복원이 끝난 뒤 한 번만 시도)
+  const guestLoginTried = useRef(false)
+  useEffect(() => {
+    const tryGuestLogin = async () => {
+      if (guestLoginTried.current) return
+      const accountStore = useAccountStore.getState()
+      if (accountStore.isLogin) return
+      guestLoginTried.current = true
+      // register5(간편 비회원 가입): 새 비회원 계정을 만들고 무료펜 30개 지급. /guest 페이지와 같은 API
+      // (guestlogin 은 이미 있는 비회원 닉네임으로 로그인하는 API라 새 방문자에겐 "User doesn't exist" 로 실패함)
+      const result = await accountStore.guestLogin2('손님', 3)
+      if (!result.success) {
+        await useAccountStore.getState().guestLogin2('손님', 3)
+      }
+    }
+    const persistApi = useAccountStore.persist
+    if (!persistApi || persistApi.hasHydrated()) {
+      tryGuestLogin()
+      return
+    }
+    return persistApi.onFinishHydration(() => {
+      tryGuestLogin()
+    })
+  }, [])
+
+  // 쇼츠/광고 링크로 바로 들어온 방문자에게는 튜토리얼을 띄우지 않음
+  useEffect(() => {
+    if (isAdLanding()) setShowTutorial(false)
+  }, [])
+
+  // 쇼츠/광고 유입: 로그인(비회원 포함)이 끝나면 실제 채팅 화면(chat.storynation.co.kr)으로 넘김
+  // /chat/:id 는 예전 채팅 화면이라 AI 답장이 오지 않음. 사이트의 다른 대화 진입점(캐릭터 모달 등)과 같은 방식으로 이동한다.
+  const adRedirected = useRef(false)
+  const accessToken = accountData?.access_token
+  const userKey = accountData?.user_key
+  useEffect(() => {
+    if (adRedirected.current || !accessToken || !userKey || !isAdLanding()) return
+    const chatFrontend = process.env.NEXT_PUBLIC_CHAT_FRONTEND_ADDRESS
+    if (!chatFrontend) return
+    adRedirected.current = true
+    const go = async () => {
+      try {
+        const response = await createApi.GetChatBot(Number(characterId))
+        const chrbot = response.data?.chrbot
+        if (response.data?.result?.err !== 0 || !chrbot) return
+        if (chrbot.block_type !== 0 || chrbot.delete_yn !== 0) return
+        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않음 (이 화면에서 인증 안내가 뜸)
+        if (chrbot.nsfw === 1 && !userIsAdult) return
+        const d = accountData as any
+        const freePen = Number(d.coin_free || 0) + Number(d.coin_register || 0)
+        const encryptedData = await getChatRoomEncryptData(
+          chrbot.world_list_detail_chrbot_key.toString(),
+          d.coin_user?.toString() || '0',
+          'KR',
+          freePen.toString(),
+          null,
+          chrbot.nsfw?.toString() || '0',
+          d.persona || '',
+          d.access_token || '',
+          d.user_key?.toString() || '0',
+          d.api_server,
+          d.chat_address,
+          d.chat_server,
+          d.chat_server_port
+        )
+        window.location.replace(`${chatFrontend}?info=${encryptedData}`)
+      } catch (e) {
+        console.error('쇼츠 유입 채팅 화면 이동 실패', e)
+        adRedirected.current = false
+      }
+    }
+    go()
+  }, [accessToken, userKey, characterId, userIsAdult])
   const chatBoxRef = useRef<HTMLDivElement>(null)
 
   // 튜토리얼 설정 - isMobile 상태에 따라 동적으로 id 설정
@@ -535,7 +611,9 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
       console.log('✅ initializeChatRoom 함수 완료')
     })
   // }, [character?.id, accountData?.user_key, isInitRoom, channelId, initializeChatRoom])
-  }, [isInitRoom, channelId])
+  // user_key·character.id 도 감시: 비회원 자동 로그인으로 user_key가 나중에 생기면 그때 채팅방을 연결해야 함
+  // (hasInitialized 가드가 있어 중복 초기화는 일어나지 않음)
+  }, [isInitRoom, channelId, accountData?.user_key, character?.id])
 
   // 메시지가 추가될 때마다 스크롤을 최하단으로 이동
   useEffect(() => {
