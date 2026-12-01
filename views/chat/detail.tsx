@@ -137,15 +137,21 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
     if (adRedirected.current || !accessToken || !userKey || !isAdLanding()) return
     const chatFrontend = process.env.NEXT_PUBLIC_CHAT_FRONTEND_ADDRESS
     if (!chatFrontend) return
-    adRedirected.current = true
+    let cancelled = false
     const go = async () => {
       try {
         const response = await createApi.GetChatBot(Number(characterId))
         const chrbot = response.data?.chrbot
         if (response.data?.result?.err !== 0 || !chrbot) return
         if (chrbot.block_type !== 0 || chrbot.delete_yn !== 0) return
-        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않음 (이 화면에서 인증 안내가 뜸)
-        if (chrbot.nsfw === 1 && !userIsAdult) return
+        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않고, 들어오자마자 성인 인증 안내를 띄움.
+        // (PASS 팝업은 안내창의 '본인인증하기' 버튼을 눌러야 열림. 인증되면 userIsAdult 가 바뀌어 이 effect가 다시 돌고 아래로 진행)
+        if (chrbot.nsfw === 1 && !userIsAdult) {
+          if (!cancelled) openModal('adultVerification')
+          return
+        }
+        if (cancelled || adRedirected.current) return
+        adRedirected.current = true
         const d = accountData as any
         const freePen = Number(d.coin_free || 0) + Number(d.coin_register || 0)
         const encryptedData = await getChatRoomEncryptData(
@@ -170,6 +176,9 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
       }
     }
     go()
+    return () => {
+      cancelled = true
+    }
   }, [accessToken, userKey, characterId, userIsAdult])
   const chatBoxRef = useRef<HTMLDivElement>(null)
 
