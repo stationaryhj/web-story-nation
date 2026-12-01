@@ -567,7 +567,9 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
       console.log('✅ initializeChatRoom 함수 완료')
     })
   // }, [character?.id, accountData?.user_key, isInitRoom, channelId, initializeChatRoom])
-  }, [isInitRoom, channelId])
+  // user_key·character.id 도 감시: 비회원 자동 로그인으로 user_key가 나중에 생기면 그때 채팅방을 연결해야 함
+  // (hasInitialized 가드가 있어 중복 초기화는 일어나지 않음)
+  }, [isInitRoom, channelId, accountData?.user_key, character?.id])
 
   // 메시지가 추가될 때마다 스크롤을 최하단으로 이동
   useEffect(() => {
