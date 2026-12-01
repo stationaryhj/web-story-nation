@@ -51,7 +51,7 @@ import ResetChatModal from '@/components/modal/ResetChatModal'
 import { toast } from 'react-toastify'
 
 import BigImageModal from '@/components/modal/BigImageModal'
-import { getImageUri } from '@/lib/utils/storyNationUtil'
+import { getImageUri, getChatRoomEncryptData } from '@/lib/utils/storyNationUtil'
 
 import {
   defaultNames, customChatModes,
@@ -127,6 +127,50 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
   useEffect(() => {
     if (isAdLanding()) setShowTutorial(false)
   }, [])
+
+  // 쇼츠/광고 유입: 로그인(비회원 포함)이 끝나면 실제 채팅 화면(chat.storynation.co.kr)으로 넘김
+  // /chat/:id 는 예전 채팅 화면이라 AI 답장이 오지 않음. 사이트의 다른 대화 진입점(캐릭터 모달 등)과 같은 방식으로 이동한다.
+  const adRedirected = useRef(false)
+  const accessToken = accountData?.access_token
+  const userKey = accountData?.user_key
+  useEffect(() => {
+    if (adRedirected.current || !accessToken || !userKey || !isAdLanding()) return
+    const chatFrontend = process.env.NEXT_PUBLIC_CHAT_FRONTEND_ADDRESS
+    if (!chatFrontend) return
+    adRedirected.current = true
+    const go = async () => {
+      try {
+        const response = await createApi.GetChatBot(Number(characterId))
+        const chrbot = response.data?.chrbot
+        if (response.data?.result?.err !== 0 || !chrbot) return
+        if (chrbot.block_type !== 0 || chrbot.delete_yn !== 0) return
+        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않음 (이 화면에서 인증 안내가 뜸)
+        if (chrbot.nsfw === 1 && !userIsAdult) return
+        const d = accountData as any
+        const freePen = Number(d.coin_free || 0) + Number(d.coin_register || 0)
+        const encryptedData = await getChatRoomEncryptData(
+          chrbot.world_list_detail_chrbot_key.toString(),
+          d.coin_user?.toString() || '0',
+          'KR',
+          freePen.toString(),
+          null,
+          chrbot.nsfw?.toString() || '0',
+          d.persona || '',
+          d.access_token || '',
+          d.user_key?.toString() || '0',
+          d.api_server,
+          d.chat_address,
+          d.chat_server,
+          d.chat_server_port
+        )
+        window.location.replace(`${chatFrontend}?info=${encryptedData}`)
+      } catch (e) {
+        console.error('쇼츠 유입 채팅 화면 이동 실패', e)
+        adRedirected.current = false
+      }
+    }
+    go()
+  }, [accessToken, userKey, characterId, userIsAdult])
   const chatBoxRef = useRef<HTMLDivElement>(null)
 
   // 튜토리얼 설정 - isMobile 상태에 따라 동적으로 id 설정
