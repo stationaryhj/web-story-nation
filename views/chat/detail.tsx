@@ -1734,6 +1734,8 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
       {/* 쇼츠 유입 + 성인 전용 캐릭터 + 성인인증 전: 캐릭터 배경 이미지를 흐리게 깔아 화면 전체를 덮음 (인증 모달은 이 위에 뜸) */}
       {needsAdultVerify && !userIsAdult && (showImage || chatBotData?.img_url) && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1000] overflow-hidden bg-black">
+          {/* 이 안내 화면에서는 사이트 공통 플로팅 "+" 버튼을 숨김 */}
+          <style>{'[data-floating-menu-button]{display:none !important}'}</style>
           <img
             src={showImage || getImageUri(chatBotData?.img_url)}
             alt=""
