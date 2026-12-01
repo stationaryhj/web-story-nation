@@ -106,9 +106,11 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
       const accountStore = useAccountStore.getState()
       if (accountStore.isLogin) return
       guestLoginTried.current = true
-      const ok = await accountStore.guestLogin(`손님${Math.floor(1000 + Math.random() * 9000)}`)
-      if (!ok) {
-        await useAccountStore.getState().guestLogin(`손님${Date.now().toString().slice(-6)}`)
+      // register5(간편 비회원 가입): 새 비회원 계정을 만들고 무료펜 30개 지급. /guest 페이지와 같은 API
+      // (guestlogin 은 이미 있는 비회원 닉네임으로 로그인하는 API라 새 방문자에겐 "User doesn't exist" 로 실패함)
+      const result = await accountStore.guestLogin2('손님', 3)
+      if (!result.success) {
+        await useAccountStore.getState().guestLogin2('손님', 3)
       }
     }
     const persistApi = useAccountStore.persist
