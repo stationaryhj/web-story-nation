@@ -97,6 +97,30 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
   // 튜토리얼 관련 상태를 최상위로 이동
   const [showTutorial, setShowTutorial] = useState(true)
 
+  // 비로그인 방문자는 자동으로 비회원(게스트) 로그인시켜 바로 대화할 수 있게 함
+  // (채팅 서버 연결에 user_key가 필요하기 때문. 로그인 상태 복원이 끝난 뒤 한 번만 시도)
+  const guestLoginTried = useRef(false)
+  useEffect(() => {
+    const tryGuestLogin = async () => {
+      if (guestLoginTried.current) return
+      const accountStore = useAccountStore.getState()
+      if (accountStore.isLogin) return
+      guestLoginTried.current = true
+      const ok = await accountStore.guestLogin(`손님${Math.floor(1000 + Math.random() * 9000)}`)
+      if (!ok) {
+        await useAccountStore.getState().guestLogin(`손님${Date.now().toString().slice(-6)}`)
+      }
+    }
+    const persistApi = useAccountStore.persist
+    if (!persistApi || persistApi.hasHydrated()) {
+      tryGuestLogin()
+      return
+    }
+    return persistApi.onFinishHydration(() => {
+      tryGuestLogin()
+    })
+  }, [])
+
   // 쇼츠/광고 링크로 바로 들어온 방문자에게는 튜토리얼을 띄우지 않음
   useEffect(() => {
     if (isAdLanding()) setShowTutorial(false)
