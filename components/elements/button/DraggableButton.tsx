@@ -287,6 +287,7 @@ export default function DraggableButton({
   return (
     <>
       <button
+        data-floating-menu-button
         onClick={handleClick}
         className={`
           fixed

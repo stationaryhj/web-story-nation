@@ -55,7 +55,15 @@ export default function ModalManager() {
   }
 
   if (modalType === 'adultVerification') {
-    return <AdultVerificationModal isOpen={isOpen} onClose={closeModal} />
+    return (
+      <AdultVerificationModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        title={modalProps?.title}
+        description={modalProps?.description}
+        onVerify={modalProps?.onVerify}
+      />
+    )
   }
 
   if (modalType === 'chatMode') {

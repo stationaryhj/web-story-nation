@@ -133,6 +133,16 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
   const adRedirected = useRef(false)
   const accessToken = accountData?.access_token
   const userKey = accountData?.user_key
+  // 성인 전용 캐릭터인데 성인인증 전이라 넘기지 못한 상태 (인증 안내·재시도 버튼 표시용)
+  const [needsAdultVerify, setNeedsAdultVerify] = useState(false)
+  const openAdultVerifyForAd = useCallback(() => {
+    // 인증 팝업은 브라우저 팝업 차단 때문에 반드시 사용자가 모달 버튼을 눌러 열어야 함.
+    // 인증에 성공하면 계정 정보가 갱신되어 userIsAdult 가 바뀌고, 아래 effect 가 다시 실행되어 채팅 화면으로 넘어간다.
+    openModal('adultVerification', {
+      title: '성인 인증이 필요한 캐릭터예요',
+      description: '본인인증(PASS)을 마치면 바로 대화를 시작할 수 있어요.',
+    })
+  }, [openModal])
   useEffect(() => {
     if (adRedirected.current || !accessToken || !userKey || !isAdLanding()) return
     const chatFrontend = process.env.NEXT_PUBLIC_CHAT_FRONTEND_ADDRESS
@@ -144,8 +154,15 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
         const chrbot = response.data?.chrbot
         if (response.data?.result?.err !== 0 || !chrbot) return
         if (chrbot.block_type !== 0 || chrbot.delete_yn !== 0) return
-        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않음 (이 화면에서 인증 안내가 뜸)
-        if (chrbot.nsfw === 1 && !userIsAdult) return
+        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않고 성인인증 안내를 띄움.
+        // 인증 후 다시 시도할 수 있도록 adRedirected 를 되돌린다.
+        if (chrbot.nsfw === 1 && !userIsAdult) {
+          adRedirected.current = false
+          setNeedsAdultVerify(true)
+          openAdultVerifyForAd()
+          return
+        }
+        setNeedsAdultVerify(false)
         const d = accountData as any
         const freePen = Number(d.coin_free || 0) + Number(d.coin_register || 0)
         const encryptedData = await getChatRoomEncryptData(
@@ -170,7 +187,7 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
       }
     }
     go()
-  }, [accessToken, userKey, characterId, userIsAdult])
+  }, [accessToken, userKey, characterId, userIsAdult, openAdultVerifyForAd])
   const chatBoxRef = useRef<HTMLDivElement>(null)
 
   // 튜토리얼 설정 - isMobile 상태에 따라 동적으로 id 설정
@@ -1713,6 +1730,34 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
           chageBackgroundImage(selectedMultiImageData.img_selected_key || 0)
         }}
       />
+
+      {/* 쇼츠 유입 + 성인 전용 캐릭터 + 성인인증 전: 캐릭터 배경 이미지를 흐리게 깔아 화면 전체를 덮음 (인증 모달은 이 위에 뜸) */}
+      {needsAdultVerify && !userIsAdult && (showImage || chatBotData?.img_url) && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1000] overflow-hidden bg-black">
+          {/* 이 안내 화면에서는 사이트 공통 플로팅 "+" 버튼을 숨김 */}
+          <style>{'[data-floating-menu-button]{display:none !important}'}</style>
+          <img
+            src={showImage || getImageUri(chatBotData?.img_url)}
+            alt=""
+            className="h-full w-full scale-110 object-cover blur-[16px]"
+          />
+          <div className="absolute inset-0 bg-black/50" />
+        </div>
+      )}
+
+      {/* 쇼츠 유입 + 성인 전용 캐릭터 + 성인인증 전: 인증 모달을 닫았을 때 다시 열 수 있는 버튼 */}
+      {needsAdultVerify && !userIsAdult && (
+        <div className="fixed inset-x-0 bottom-0 z-[1050] flex flex-col items-center gap-2 bg-white/95 px-5 pt-4 pb-6 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] dark:bg-gray-900/95">
+          <p className="text-sm text-gray-700 dark:text-gray-300">성인 인증 후 대화할 수 있는 캐릭터예요.</p>
+          <button
+            type="button"
+            onClick={openAdultVerifyForAd}
+            className="w-full max-w-[420px] rounded-lg bg-primary-600 py-3 font-semibold text-white transition-colors hover:bg-primary-700"
+          >
+            성인인증하고 대화하기
+          </button>
+        </div>
+      )}
     </div>
   )
 }
