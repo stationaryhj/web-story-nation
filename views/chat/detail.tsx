@@ -180,7 +180,9 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
           d.chat_server,
           d.chat_server_port
         )
-        window.location.replace(`${chatFrontend}?info=${encryptedData}`)
+        // from=shorts·cid: 채팅 화면이 쇼츠 유입임을 알고 영상 끝 카드의 선택지(1번/2번)를 첫 화면 버튼으로 보여 주기 위함
+        const shortsParams = `&from=shorts&cid=${encodeURIComponent(String(characterId))}`
+        window.location.replace(`${chatFrontend}?info=${encryptedData}${shortsParams}`)
       } catch (e) {
         console.error('쇼츠 유입 채팅 화면 이동 실패', e)
         adRedirected.current = false
