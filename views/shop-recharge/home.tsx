@@ -456,7 +456,7 @@ export default function ShopRecharge() {
               </h2>
               {isPenBonusActive() && (
                 <div className='mb-3 rounded-lg px-4 py-3 text-sm font-medium text-white' style={{ background: 'linear-gradient(90deg,#ff5fa2,#ff8a5f)' }}>
-                  🎁 연말 한정 12/25까지 모든 상품 펜 +50%! 결제하면 자동으로 더 들어가요.
+                  🎁 연말 한정 12/25까지 모든 상품 펜 +50%! (1인당 최대 +2,500펜) 결제하면 자동으로 더 들어가요.
                 </div>
               )}
               <div className='grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4'>
