@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PageTransition from '@/components/motion/PageTransition';
+import { bonusPen, isPenBonusActive } from '@/lib/event/penBonus';
 
 import useModalStore from '@/shared/model/stores/useModalStore';
 
@@ -453,6 +454,11 @@ export default function ShopRecharge() {
               <h2 className='text-base sm:text-lg font-bold mb-3 sm:mb-4 text-gray-900 dark:text-white'>
                 펜 패키지
               </h2>
+              {isPenBonusActive() && (
+                <div className='mb-3 rounded-lg px-4 py-3 text-sm font-medium text-white' style={{ background: 'linear-gradient(90deg,#ff5fa2,#ff8a5f)' }}>
+                  🎁 연말 한정 12/25까지 모든 상품 펜 +50%! 결제하면 자동으로 더 들어가요.
+                </div>
+              )}
               <div className='grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4'>
                 {coinList &&
                   coinList.map((coin) => {
@@ -470,7 +476,14 @@ export default function ShopRecharge() {
                           <div className='flex items-center justify-between mb-2 sm:mb-3'>
                             <div className='bg-primary-100 dark:bg-dark-primary-900/30 px-2 sm:px-3 py-1 rounded-full'>
                               <span className='text-xs sm:text-sm font-medium text-primary-600 dark:text-primary-400'>
-                                {coin.cnt} 펜
+                                {isPenBonusActive() ? (
+                                  <>
+                                    <s className='opacity-50 mr-1'>{coin.cnt}</s>
+                                    {bonusPen(Number(coin.cnt))} 펜
+                                  </>
+                                ) : (
+                                  <>{coin.cnt} 펜</>
+                                )}
                               </span>
                             </div>
                             <span className='text-sm sm:text-lg font-bold text-gray-900 dark:text-white'>
