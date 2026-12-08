@@ -54,7 +54,7 @@ export default function PenBonusPopup() {
           <br />
           <b className='text-[44px] text-[#ffd166]'>+50%</b> 더!
         </h2>
-        <p className='mb-4 text-sm text-[#e8cfff]'>12/9(수) ~ 12/25(금) · 모든 상품</p>
+        <p className='mb-4 text-sm text-[#e8cfff]'>12/9(수) 낮 12시 ~ 12/25(금) · 모든 상품</p>
         <table className='w-full border-collapse text-[15px]'>
           <tbody>
             {ROWS.map((cnt) => (
