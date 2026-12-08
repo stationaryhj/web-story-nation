@@ -12,6 +12,7 @@ import ButtonTabs, { TabItem } from '@/components/elements/tabs/ButtonTabs';
 import CharacterGridSection from '@/components/main/CharacterGridSection';
 import RecommendSection from '@/components/main/RecommendSection';
 import ModalManager from '@/components/modal/ModalManager';
+import PenBonusPopup from '@/components/modal/PenBonusPopup';
 import PageTransition from '@/components/motion/PageTransition';
 import useModalStore from '@/shared/model/stores/useModalStore';
 import { useStoreData } from '@/store/useStoreData';
@@ -101,6 +102,7 @@ export default function Home() {
 
         <Footer />
         <ModalManager />
+        <PenBonusPopup />
 
         {/* 사이드바 컴포넌트 */}
         <CharacterRankingSidebar
