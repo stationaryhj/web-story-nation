@@ -22,8 +22,11 @@ const poppins = Poppins({
 })
 
 export const metadata: Metadata = {
-  title: '스토리네이션',
-  description: '스네: 함께 만드는 세계관&캐릭터 채팅',
+  title: '스토리네이션 - AI 캐릭터 채팅·세계관 롤플레이',
+  description:
+    '스토리네이션(스네): 로맨스·판타지·일상 AI 캐릭터와 1:1로 대화하고 함께 이야기를 만드는 캐릭터 채팅. 웹에서 설치 없이, 앱은 플레이스토어·앱스토어에서 "스토리네이션" 검색.',
+  keywords: ['스토리네이션', '스네', 'AI 캐릭터 채팅', '캐릭터 챗', 'AI 채팅', '롤플레이', '세계관', '로맨스 채팅'],
+  applicationName: '스토리네이션',
   metadataBase: new URL('https://www.storynation.co.kr'),
   icons: {
     icon: '/images/storyNation_thumb.png',
