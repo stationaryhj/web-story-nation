@@ -1,0 +1,171 @@
+{
+  "promotions": {
+    "data": [
+	  {
+        "key": 21,
+        "is_show": true,
+        "img_url": "",
+        "img_url_ko": "promotion/writer_event_1215.png",
+        "action_type": -1,
+        "link_url": "",
+        "link_url_ko": "",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+	  {
+        "key": 20,
+        "is_show": true,
+        "img_url": "",
+        "img_url_ko": "promotion/pen_bonus_1209.png",
+        "action_type": -1,
+        "link_url": "",
+        "link_url_ko": "",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+	  {
+        "key": 5,
+        "is_show": false,
+        "img_url": "",
+        "img_url_ko": "promotion/kakao_friends_2.png",
+        "action_type": -1,
+        "link_url": "",
+        "link_url_ko": "",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+	  {
+        "key": 2,
+        "is_show": false,
+        "img_url": "",
+        "img_url_ko": "promotion/server popup.png",
+        "action_type": -1,
+        "link_url": "",
+        "link_url_ko": "",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+	  {
+        "key": 3,
+        "is_show": false,
+        "img_url": "",
+        "img_url_ko": "promotion/notice_01_kr_20251208_01.png",
+        "action_type": 2,
+        "link_url": "",
+        "link_url_ko": "https://x.com/StorynationKR/status/1997916314040684612?s=20",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+	  {
+        "key": 5,
+        "is_show": false,
+        "img_url": "",
+        "img_url_ko": "promotion/notice_01_kr_20251118_01.png",
+        "action_type": 2,
+        "link_url": "",
+        "link_url_ko": "https://x.com/StorynationKR/status/1990597590011031601",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+      {
+        "key": 11,
+        "is_show": false,
+        "img_url": "promotion/notice_250227_en.png",
+        "img_url_ko": "promotion/notice_250227_ko.png",
+        "action_type": 2,
+        "link_url": "https://blog.naver.com/universestationery/223776265753",
+        "link_url_ko": "https://blog.naver.com/universestationery/223776262079",
+        "path_key": 0,
+        "path_key_ko": 0,
+        "world_key": 0,
+        "world_key_ko": 0
+      },
+      {
+        "key": 10,
+        "is_show": false,
+        "img_url": "promotion/notice_1218.jpg",
+        "action_type": 3,
+        "link_url": "",
+        "path_key": 0,
+        "world_key": 0,
+        "notice_data":
+        {
+          "title": "",
+          "img_url": "promotion/popup_1218.jpg",
+          "link_url": "",
+          "is_btn_on_img": false,
+          "txt_btnBottom": "",
+          "color_btnBottom":
+          {
+            "a": 1,
+            "b": 0.8549019694328308,
+            "g": 0.9333333373069764,
+            "r": 1
+          },
+          "position_btnOnImg":
+          {
+            "x": 0,
+            "y": -903,
+            "z": 0
+          }
+        }
+      },
+      {
+        "key": 15,
+        "is_show": false,
+        "img_url": "promotion/promotion_14.jpg",
+        "action_type": 2,
+        "link_url": "https://home.storynation.co.kr/event1.html",
+        "path_key": 0,
+        "world_key": 0
+      }
+    ]
+  },
+  "config": {
+    "isCheckBeforeWithdraw": true,
+    "isShowEnergy": true,
+    "isShowAds": true,
+    "isShowAdsAllReward": true,
+  	"isShowAdsGoogleReward": true,
+  	"isShowAdsUnityReward": true,
+  	"isShowAdsGoogleNative": true,
+  	"isShowAdsUnityNative": false,
+  	"isUnityTestAds": false,
+  	"isGoogleTestAds": false,
+  	"isUseGooglePlayGamesLogin": true,
+	"isUseFacebookLogin": false,
+	"isUseLocalHomeModule": true,
+  	"firebaseTopicAdditionCode": 2,
+	"isUseWorldBuildingAI": true,
+  	"er_ai": 3,
+  	"crt_ai": 3,
+  	"ai_image_cost": 70,
+  	"ai_image_cost_free": 100,
+  	"ai_image_cost_retry": 70,
+  	"ai_image_cost_retry_free": 100,
+  	"homeTabVisibility": 97
+  },
+  "ramTierConfig": {
+	  "ramTiers": [
+		{ "maxRamMB": 2048,  "minCapMB": 40,   "recommendedMB": 60,  "safetyFactor": 0.04, "frameSmallSizeCount": 4, "frameNormalSizeCount": 6, "frameLargeSizeCount": 8 },
+		{ "maxRamMB": 3072,  "minCapMB": 60,  "recommendedMB": 80,  "safetyFactor": 0.032, "frameSmallSizeCount": 6, "frameNormalSizeCount": 8, "frameLargeSizeCount": 10 },
+		{ "maxRamMB": 4096,  "minCapMB": 80,  "recommendedMB": 100,  "safetyFactor": 0.03, "frameSmallSizeCount": 8, "frameNormalSizeCount": 15, "frameLargeSizeCount": -1 },
+		{ "maxRamMB": 6144,  "minCapMB": 100,  "recommendedMB": 120,  "safetyFactor": 0.022, "frameSmallSizeCount": 15, "frameNormalSizeCount": 30, "frameLargeSizeCount": -1 },
+		{ "maxRamMB": 8192,  "minCapMB": 120,  "recommendedMB": 140, "safetyFactor": 0.02, "frameSmallSizeCount": 30, "frameNormalSizeCount": 60, "frameLargeSizeCount": -1 },
+		{ "maxRamMB": 12288, "minCapMB": 140, "recommendedMB": 160, "safetyFactor": 0.014, "frameSmallSizeCount": 40, "frameNormalSizeCount": 70, "frameLargeSizeCount": -1 },
+		{ "maxRamMB": 2147483647, "minCapMB": 160, "recommendedMB": 180, "safetyFactor": 0.012, "frameSmallSizeCount": 50, "frameNormalSizeCount": 80, "frameLargeSizeCount": -1 }
+	]
+  }
+}
