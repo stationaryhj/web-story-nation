@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const c = await getCharbotForSeo(id)
   if (!c || !c.title) {
-    return { title: 'AI 캐릭터 채팅 | 스토리네이션' }
+    return { title: 'AI 캐릭터 채팅 | 스토리네이션', alternates: { canonical: `${SITE_URL}/chat/${id}` } }
   }
   const title = `${c.title} - AI 캐릭터 채팅 | 스토리네이션`
   const intro = c.intro.replace(/\s+/g, ' ').slice(0, 110)

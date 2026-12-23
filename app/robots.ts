@@ -7,18 +7,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
+        // 내 정보·충전 같은 개인 페이지는 여기서 막지 않고 next.config.js 의 noindex 헤더로 뺀다.
+        // (여기서 막으면 구글이 noindex 를 읽지 못해 주소만 검색에 남는다)
         disallow: [
           '/payment',
-          '/shop-recharge',
-          '/my-account',
-          '/my-profile',
-          '/my-characters',
-          '/settings',
-          '/login',
           '/callback',
           '/pass',
-          '/guest',
-          '/chat-list',
           '/skeleton-example',
           '/nakama/',
         ],
