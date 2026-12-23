@@ -1364,5 +1364,5 @@ export const getWebConfig = async (): Promise<ApiResponse> => {
 
 export const getWebNotice = async (): Promise<ApiResponse> => {
   const path = 'https://sps-download.s3.ap-northeast-2.amazonaws.com/space_play_en/contents_config/contents_config.json'
-  return axios.get(path)
+  return axios.get(`${path}?t=${Math.floor(Date.now() / 60000)}`)
 }

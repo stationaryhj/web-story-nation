@@ -154,15 +154,20 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
         const chrbot = response.data?.chrbot
         if (response.data?.result?.err !== 0 || !chrbot) return
         if (chrbot.block_type !== 0 || chrbot.delete_yn !== 0) return
-        // 성인 전용 캐릭터는 성인 인증 전에는 넘기지 않고 성인인증 안내를 띄움.
-        // 인증 후 다시 시도할 수 있도록 adRedirected 를 되돌린다.
-        if (chrbot.nsfw === 1 && !userIsAdult) {
+        // nsfw 1 은 '짜릿모드 가능' 캐릭터라는 뜻이지 성인 전용이 아니다.
+        // 쇼츠 유입은 성인 인증 없이 일반(전체 이용가) 모드로 바로 넘긴다(nsfw 2 로 전달).
+        // 채팅 화면의 모드 목록에 '짜릿모드' 항목이 남아 있고, 누르면 이 페이지로 adult=1 을 붙여 돌아온다.
+        // 그때는 성인 인증(PASS)을 거친 뒤 nsfw 1(짜릿모드 가능)로 다시 넘긴다.
+        const wantsAdultMode = new URLSearchParams(window.location.search).get('adult') === '1'
+        if (chrbot.nsfw === 1 && wantsAdultMode && !userIsAdult) {
           adRedirected.current = false
           setNeedsAdultVerify(true)
           openAdultVerifyForAd()
           return
         }
         setNeedsAdultVerify(false)
+        const adultLocked = chrbot.nsfw === 1 && !userIsAdult
+        const nsfwForChat = adultLocked ? '2' : chrbot.nsfw?.toString() || '0'
         const d = accountData as any
         const freePen = Number(d.coin_free || 0) + Number(d.coin_register || 0)
         const encryptedData = await getChatRoomEncryptData(
@@ -171,7 +176,7 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
           'KR',
           freePen.toString(),
           null,
-          chrbot.nsfw?.toString() || '0',
+          nsfwForChat,
           d.persona || '',
           d.access_token || '',
           d.user_key?.toString() || '0',
@@ -180,7 +185,10 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
           d.chat_server,
           d.chat_server_port
         )
-        window.location.replace(`${chatFrontend}?info=${encryptedData}`)
+        // from=shorts·cid: 채팅 화면이 쇼츠 유입임을 알고 영상 끝 카드의 선택지(1번/2번)를 첫 화면 버튼으로 보여 주기 위함
+        // adultable=1: 성인 인증 전이라 짜릿모드가 잠긴 상태 → 채팅 화면이 모드 목록에 '짜릿모드(성인 인증)' 항목을 보여 준다
+        const shortsParams = `&from=shorts&cid=${encodeURIComponent(String(characterId))}${adultLocked ? '&adultable=1' : ''}`
+        window.location.replace(`${chatFrontend}?info=${encryptedData}${shortsParams}`)
       } catch (e) {
         console.error('쇼츠 유입 채팅 화면 이동 실패', e)
         adRedirected.current = false

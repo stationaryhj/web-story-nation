@@ -123,8 +123,10 @@ export default function Providers({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // 쇼츠/광고 링크로 대화 페이지에 바로 들어온 방문자에게는 공지 팝업을 띄우지 않음
-    if (!chrbotKey && activeNotices?.length > 0 && !isAdLanding()) {
-      setNotice(activeNotices[0])
+    // +50% 이벤트 앱 팝업(pen_bonus_)은 웹에서 PenBonusPopup이 따로 띄워서 제외
+    const webNotices = (activeNotices || []).filter(n => !String(n.img_url_ko || '').includes('pen_bonus_'))
+    if (!chrbotKey && webNotices.length > 0 && !isAdLanding()) {
+      setNotice(webNotices[0])
       setIsNoticeModalOpen(true)
     }
   }, [activeNotices, chrbotKey])
