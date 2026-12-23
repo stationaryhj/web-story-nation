@@ -26,7 +26,7 @@ export default function ChatItem({ id, characterId, name, lastMessage, time, ima
           : 'hover:bg-secondary-50 dark:hover:bg-dark-secondary-100/10'
       }`}
       whileHover={{ scale: 1.02 }}
-      onClick={() => router.push(`/chat/${id}`)}
+      onClick={() => router.push(`/chat/${id}?from=app`)}
     >
       <div className="relative w-12 h-12 rounded-full overflow-hidden mr-3">
         <Image 

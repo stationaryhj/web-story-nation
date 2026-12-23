@@ -53,7 +53,7 @@ export default function MyCharacterPage() {
   // 캐릭터 카드 클릭 처리
   const handleCardClick = (character: Character) => {
     if (character.finish_yn === 1) {
-      router.push(`/chat/${character.id}`);
+      router.push(`/chat/${character.id}?from=app`);
     }
   };
 

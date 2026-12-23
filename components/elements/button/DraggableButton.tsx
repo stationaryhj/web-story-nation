@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Pen, Lightbulb, Minus, X } from 'lucide-react'
@@ -54,6 +55,15 @@ export default function DraggableButton({
   const [ideaModalOpen, setIdeaModalOpen] = useState(false)
   const [rewardModalOpen, setRewardModalOpen] = useState(false)
   const { openModal } = useModalStore()
+
+  const pathname = usePathname() || ''
+  const [isReadingPage, setIsReadingPage] = useState(false)
+  useEffect(() => {
+    setIsReadingPage(
+      ['/characters', '/guide'].some(p => pathname.startsWith(p)) ||
+        (pathname.startsWith('/chat/') && !/[?&](from|utm_source|adult)=/.test(window.location.search))
+    )
+  }, [pathname])
 
   const isInitialized = useRef(false)
   const prevIsMobile = useRef(false)
@@ -283,6 +293,9 @@ export default function DraggableButton({
 
   // 사용할 플로팅 메뉴 버튼 결정
   const menuButtons = floatingMenuButtons || defaultFloatingMenuButtons
+
+  // 검색으로 들어오는 글 페이지에서는 버튼이 글을 가리므로 숨김 (대화 화면은 from 등 표시가 붙어 있어 그대로 보임)
+  if (isReadingPage) return null
 
   return (
     <>

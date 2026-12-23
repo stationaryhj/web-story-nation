@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { useCoinStore, useChatModeStore } from '@/store/useStoreData';
 import { useQuery } from '@tanstack/react-query';
 import { CoinListResponse, CharbotChatModeResponse } from '@/types/api';
@@ -11,7 +12,12 @@ interface InitDataLoaderProps {
   children: React.ReactNode;
 }
 
+// 검색엔진이 읽을 글을 서버에서 바로 내보내는 페이지. 여기서 로딩 화면으로 막으면 HTML 본문이 비게 된다.
+const isContentPage = (pathname: string) =>
+  pathname === '/' || ['/chat/', '/characters', '/guide'].some(p => pathname.startsWith(p));
+
 export function InitDataLoader({ children }: InitDataLoaderProps) {
+  const pathname = usePathname() || '';
   // Zustand 스토어의 setter 함수와 데이터 가져오기
   const { coinList, setCoinList } = useCoinStore(state => ({
     coinList: state.coinList,
@@ -83,7 +89,7 @@ export function InitDataLoader({ children }: InitDataLoaderProps) {
   }, []);
   
   // 로딩 상태 처리 - 데이터를 가져와야 하고 아직 로딩 중일 때만 표시
-  if ((shouldFetchCoinList && coinListLoading)) {
+  if (shouldFetchCoinList && coinListLoading && !isContentPage(pathname)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>

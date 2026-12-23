@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import Footer from '@/components/common/footer';
 import Header from '@/components/common/header';
 import SearchBar from '@/components/elements/searchBar/SearchBar';
@@ -26,7 +26,7 @@ const navigationTabs: TabItem[] = [
   { id: 'unknown', label: '성별모름', shouldUpdateUrl: true },
 ];
 
-export default function Home() {
+export default function Home({ hub }: { hub?: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -99,6 +99,8 @@ export default function Home() {
             onSearchTrigger={handleSearch}
           />
         )}
+
+        {hub}
 
         <Footer />
         <ModalManager />

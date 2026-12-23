@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { SITE_URL, getCharbotForSeo } from '@/lib/seo/charbot'
+import { SITE_URL, getCharbotForSeo, isIndexable } from '@/lib/seo/charbot'
 
 // 캐릭터마다 검색 결과에 보일 제목·설명·미리보기 그림
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
   const title = `${c.title} - AI 캐릭터 채팅 | 스토리네이션`
   const intro = c.intro.replace(/\s+/g, ' ').slice(0, 110)
-  const description = `${intro}${intro ? ' ' : ''}스토리네이션에서 '${c.title}'와(과) 설치 없이 바로 대화해 보세요.`
+  const description = `${intro}${intro ? ' ' : ''}스토리네이션에서 '${c.title}' 캐릭터와 가입 없이 바로 대화해 보세요.`
   const url = `${SITE_URL}/chat/${c.key}`
   // 성인 캐릭터·숨김·학생 연상 캐릭터는 검색에 올리지 않음
-  const noindex = c.hidden || c.nsfw === 1
+  const noindex = !isIndexable(c)
   const images = !noindex && c.img ? [{ url: c.img, alt: c.title }] : undefined
   return {
     title,
