@@ -47,6 +47,7 @@ import BaseSidebar from '@/components/elements/sidebar/BaseSidebar'
 import { chatApi, createApi } from '@/services/api/storyNationApi'
 import Tutorial from '@/components/tutorial/Tutorial'
 import { isAdLanding } from '@/lib/utils/adLanding'
+import { isBotUserAgent } from '@/lib/utils/bot'
 import ResetChatModal from '@/components/modal/ResetChatModal'
 import { toast } from 'react-toastify'
 
@@ -103,6 +104,8 @@ export default function ChatDetailClient({ characterId }: { characterId: string 
   useEffect(() => {
     const tryGuestLogin = async () => {
       if (guestLoginTried.current) return
+      // 로봇에게는 비회원 계정을 만들지 않음
+      if (navigator.webdriver || isBotUserAgent(navigator.userAgent)) return
       const accountStore = useAccountStore.getState()
       if (accountStore.isLogin) return
       guestLoginTried.current = true

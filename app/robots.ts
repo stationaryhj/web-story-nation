@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
           '/pass',
           '/skeleton-example',
           '/nakama/',
+          // 대화 시작 버튼이 여는 주소. 로봇이 따라가면 비회원 계정이 생길 수 있음 (소개 페이지 /chat/번호 는 막지 않음)
+          '/*?from=search',
         ],
       },
     ],
