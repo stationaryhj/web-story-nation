@@ -4,7 +4,7 @@
  * (?<!cu) 는 휴대폰 상표 CUBOT 을 로봇으로 잘못 보지 않기 위함
  */
 const BOT_UA =
-  /(?<!cu)bot\b|(?<!cu)bot[\/;_-]|crawl|spider|slurp|externalhit|externalagent|webindexer|facebookcatalog|kakaotalk-scrap|yeti|InspectionTool|Google-Read-Aloud|HeadlessChrome|Lighthouse|BingPreview|python-requests|curl\/|^$/i
+  /(?<!cu)bot\b|(?<!cu)bot[\/;_-]|crawl|spider|slurp|externalhit|externalagent|webindexer|facebookcatalog|kakaotalk-scrap|yeti|InspectionTool|GoogleOther|Google-Read-Aloud|HeadlessChrome|Lighthouse|BingPreview|python-requests|curl\/|^$/i
 
 export const isBotUserAgent = (ua?: string | null): boolean => BOT_UA.test(ua ?? '')
 
