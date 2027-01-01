@@ -148,7 +148,11 @@ export default function CharactorModal({ isOpen, onClose }: CharactorModalProps)
   const handleStartChat = async () => {
     if (selectedCharacter && selectedCharacter.id) {
       if (!isLogin) {
-        openNewModal({ type: 'socialLogin' })
+        // 가입을 마치면 누른 캐릭터와 바로 대화할 수 있게 번호를 넘긴다 (성인 전용은 인증이 먼저라 제외)
+        openNewModal({
+          type: 'socialLogin',
+          props: selectedCharacter.isAdult ? undefined : { chrbot_key: String(selectedCharacter.id) },
+        })
         handleClose()
         return
       }

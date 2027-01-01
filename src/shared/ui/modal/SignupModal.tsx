@@ -5,10 +5,13 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { BaseButton } from '@/components/elements/button/BaseButton';
-import { contentApi } from '@/services/api';
+import { isSafeForSearch } from '@/lib/seo/charbot';
+import { getChatRoomEncryptData, getImageUri } from '@/lib/utils/storyNationUtil';
+import { contentApi, createApi } from '@/services/api';
 import { SocialLoginProvider } from '@/services/auth/types';
 import useModalStore from '@/shared/model/stores/useModalStore';
 import { useAccountStore } from '@/store/useAccountStore';
+import { useRecommendSectionStoreData } from '@/store/useMainStoreData';
 import Modal from './base/Modal';
 
 interface SignupModalProps {
@@ -36,7 +39,7 @@ const SignupModal = ({ onSuccess, chrbot_key }: SignupModalProps) => {
   const [paidServiceAgreed, setPaidServiceAgreed] = useState(false);
   const [marketingAgreed, setMarketingAgreed] = useState(false);
 
-  const { closeModalByType, openModal } = useModalStore();
+  const { closeModalByType } = useModalStore();
   // 모든 필수 동의 여부 확인
   const allRequiredAgreed = serviceAgreed && privacyAgreed && paidServiceAgreed;
   const isGuestLogin = isLogin && data && loginType === ('Guest' as SocialLoginProvider);
@@ -172,15 +175,47 @@ const SignupModal = ({ onSuccess, chrbot_key }: SignupModalProps) => {
     setMarketingAgreed(!allAgreed);
   };
 
-  // 완료 화면에서 확인 버튼 클릭 시 SignupModal 닫고 띠배너 열기
-  const handleCompleteConfirm = () => {
-    closeModalByType('signup');
+  // 완료 화면에서 둘러보기 버튼 클릭 시 SignupModal 닫기
+  const handleCompleteConfirm = () => closeModalByType('signup');
 
-    // 띠배너 모달 팝업 (chrbot_key가 있을 경우)
-    console.log('[SignupModal] chrbot_key 값:', chrbot_key);
-    if (chrbot_key) {
-      console.log('[SignupModal] 띠배너 모달 열기 시도');
-      openModal({ type: 'redirectBanner', props: { charboyKey: chrbot_key } });
+  // 가입 직후 첫 대화 추천 (홈 랭킹에서 성인 전용·부적절한 설정은 제외)
+  const rankingCharacters = useRecommendSectionStoreData((state) => state.rankingCharacters);
+  const suggestions = rankingCharacters
+    .filter((c) => !c.isAdult && isSafeForSearch([c.name, c.description, ...(c.hashtags ?? [])]))
+    .slice(0, 3);
+
+  // 가입 완료 화면에서 바로 대화방으로 이동
+  const startChat = async (characterId: string) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const response = await createApi.GetChatBot(Number(characterId));
+      const chrbot = response.data?.chrbot;
+      const { data: userInfo } = useAccountStore.getState();
+      if (response.data?.result?.err !== 0 || !chrbot || !userInfo) throw new Error('GetChatBot');
+      if (chrbot.block_type !== 0 || chrbot.delete_yn !== 0) {
+        toast.error('지금은 대화할 수 없는 캐릭터입니다.');
+        return;
+      }
+      const freePen = Number(userInfo.coin_free || 0) + Number(userInfo.coin_register || 0);
+      const info = await getChatRoomEncryptData(
+        characterId,
+        userInfo.coin_user?.toString() || '0',
+        'KR',
+        freePen.toString(),
+        null,
+        chrbot.nsfw?.toString() || '0',
+        userInfo.persona || '',
+        userInfo.access_token || '',
+        userInfo.user_key?.toString() || '0'
+      );
+      closeModalByType('signup');
+      router.push(`${process.env.NEXT_PUBLIC_CHAT_FRONTEND_ADDRESS}?info=${info}`);
+    } catch (err) {
+      console.error('첫 대화 시작 오류:', err);
+      toast.error('대화방을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -486,8 +521,31 @@ const SignupModal = ({ onSuccess, chrbot_key }: SignupModalProps) => {
       <p className='text-center text-gray-600 dark:text-gray-300'>
         스토리네이션에 오신 것을 환영합니다!
         <br />
-        지급된 펜으로 캐릭터를 만들어보세요.
+        {chrbot_key ? '받은 펜으로 바로 대화해 보세요.' : '받은 펜으로 첫 대화를 시작해 보세요.'}
       </p>
+
+      {/* 첫 대화 추천 */}
+      {!chrbot_key && suggestions.length > 0 && (
+        <div className='grid w-full grid-cols-3 gap-2'>
+          {suggestions.map((c) => (
+            <button
+              key={c.id}
+              type='button'
+              onClick={() => startChat(String(c.id))}
+              disabled={isSubmitting}
+              className='overflow-hidden rounded-lg border border-gray-200 text-left dark:border-gray-700'
+            >
+              <div className='relative aspect-[3/4] w-full'>
+                <Image src={getImageUri(c.imageUrl)} alt={c.name} fill className='object-cover' />
+              </div>
+              <p className='truncate px-2 pt-2 text-xs font-bold text-gray-800 dark:text-white'>
+                {c.name}
+              </p>
+              <p className='px-2 pb-2 text-xs text-primary-500'>대화하기</p>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
   return (
@@ -507,10 +565,22 @@ const SignupModal = ({ onSuccess, chrbot_key }: SignupModalProps) => {
           <BaseButton
             color='gradient'
             className='w-full'
-            onClick={isCompleted ? handleCompleteConfirm : handleSubmit}
+            onClick={
+              !isCompleted
+                ? handleSubmit
+                : chrbot_key
+                  ? () => startChat(chrbot_key)
+                  : handleCompleteConfirm
+            }
             disabled={loading || isSubmitting}
           >
-            {loading || isSubmitting ? '처리 중...' : '확인'}
+            {loading || isSubmitting
+              ? '처리 중...'
+              : !isCompleted
+                ? '확인'
+                : chrbot_key
+                  ? '대화 시작하기'
+                  : '캐릭터 더 둘러보기'}
           </BaseButton>
         </div>
       </Modal.Content>
