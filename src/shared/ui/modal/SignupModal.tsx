@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { BaseButton } from '@/components/elements/button/BaseButton';
 import { isSafeForSearch } from '@/lib/seo/charbot';
-import { getChatRoomEncryptData, getImageUri } from '@/lib/utils/storyNationUtil';
+import { getChatRoomEncryptData } from '@/lib/utils/storyNationUtil';
 import { contentApi, createApi } from '@/services/api';
 import { SocialLoginProvider } from '@/services/auth/types';
 import useModalStore from '@/shared/model/stores/useModalStore';
@@ -536,7 +536,7 @@ const SignupModal = ({ onSuccess, chrbot_key }: SignupModalProps) => {
               className='overflow-hidden rounded-lg border border-gray-200 text-left dark:border-gray-700'
             >
               <div className='relative aspect-[3/4] w-full'>
-                <Image src={getImageUri(c.imageUrl)} alt={c.name} fill className='object-cover' />
+                <Image src={c.imageUrl} alt={c.name} fill className='object-cover' />
               </div>
               <p className='truncate px-2 pt-2 text-xs font-bold text-gray-800 dark:text-white'>
                 {c.name}
